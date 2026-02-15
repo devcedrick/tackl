@@ -14,6 +14,7 @@ class TodoTask {
   final DateTime dueDate;
   Priority priority;
   bool isDone;
+  String? imgPath;
 
   TodoTask({
     required this.id,
@@ -21,6 +22,7 @@ class TodoTask {
     required this.dueDate,
     required this.priority,
     this.isDone = false,
+    this.imgPath,
   });
 
   Map<String, dynamic> toJson() {

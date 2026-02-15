@@ -51,18 +51,12 @@ class TodoProvider extends ChangeNotifier {
   }
 
   Future<void> loadTasks() async {
-    print('🔵 LOADING tasks from storage...');
     final prefs = await SharedPreferences.getInstance();
     final String? tasksJson = prefs.getString('tasks');
 
     if (tasksJson != null) {
-      print('✅ Found saved data: $tasksJson');
       final List<dynamic> decoded = jsonDecode(tasksJson);
       _tasks = decoded.map((json) => TodoTask.fromJson(json)).toList();
-      print('✅ Loaded ${_tasks.length} tasks');
-    } else {
-      print('⚠️ No saved data found, using defaults');
-      // ... default tasks
     }
 
     _isLoaded = true;
@@ -70,13 +64,11 @@ class TodoProvider extends ChangeNotifier {
   }
 
   Future<void> _saveTasks() async {
-    print('💾 SAVING ${_tasks.length} tasks to storage...');
     final prefs = await SharedPreferences.getInstance();
     final String encoded = jsonEncode(
       _tasks.map((task) => task.toJson()).toList(),
     );
     await prefs.setString('tasks', encoded);
-    print('✅ Tasks saved successfully');
   }
 
   // --- Methods (now with auto-save) ---
@@ -114,7 +106,6 @@ class TodoProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ✅ Optional: Clear all tasks
   Future<void> clearAllTasks() async {
     _tasks.clear();
     await _saveTasks();
