@@ -26,8 +26,12 @@ class _TodoScreenState extends State<TodoScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (context) {
-        return AddTaskSheet();
+      builder: (sheetContext) {
+        // ✅ Pass the provider to the bottom sheet
+        return ChangeNotifierProvider.value(
+          value: Provider.of<TodoProvider>(context, listen: false),
+          child: const AddTaskSheet(),
+        );
       },
     );
   }

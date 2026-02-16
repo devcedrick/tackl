@@ -46,7 +46,7 @@ class _AppInitializerState extends State<AppInitializer> {
 
   Future<void> _initializeApp() async {
     // Minimum splash screen display time
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(seconds: 2));
 
     // Initialize provider and load data
     final todoProvider = TodoProvider();

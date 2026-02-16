@@ -24,9 +24,7 @@ class TodoProvider extends ChangeNotifier {
     if (_selectedFilter == TaskFilter.all) {
       filtered = _tasks;
     } else {
-      filtered = _tasks
-          .where((task) => !task.isDone)
-          .where((task) {
+      filtered = _tasks.where((task) => !task.isDone).where((task) {
         switch (_selectedFilter) {
           case TaskFilter.urgent:
             return task.priority == Priority.urgent;
@@ -37,8 +35,7 @@ class TodoProvider extends ChangeNotifier {
           case TaskFilter.all:
             return true;
         }
-      })
-          .toList();
+      }).toList();
     }
 
     filtered.sort((a, b) {
@@ -72,7 +69,12 @@ class TodoProvider extends ChangeNotifier {
   }
 
   // --- Methods (now with auto-save) ---
-  Future<void> addTask(String title, DateTime dueDate, Priority priority) async {
+  Future<void> addTask(
+    String title,
+    DateTime dueDate,
+    Priority priority,
+    String? imgPath,
+  ) async {
     final uuid = Uuid();
     _tasks.insert(
       0,
@@ -81,9 +83,10 @@ class TodoProvider extends ChangeNotifier {
         title: title,
         dueDate: dueDate,
         priority: priority,
+        imgPath: imgPath
       ),
     );
-    await _saveTasks(); // ✅ Save after adding
+    await _saveTasks();
     notifyListeners();
   }
 

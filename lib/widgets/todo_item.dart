@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart'; // Run 'flutter pub add intl' for date formatting
+import 'package:intl/intl.dart';
+import 'dart:io';
 import '../models/todo_model.dart';
 import '../widgets/priority_chip.dart';
+import '../widgets/image_thumbnail.dart';
 import 'package:provider/provider.dart';
 import '../providers/todo_provider.dart';
 
@@ -14,11 +16,7 @@ class TodoItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-
-    // Formatting: "Feb 13 • 1:00 PM"
-    final String formattedDate = DateFormat(
-      'MMM d • h:mm a',
-    ).format(task.dueDate);
+    final String formattedDate = DateFormat('MMM d • h:mm a').format(task.dueDate);
 
     return Container(
       decoration: BoxDecoration(
@@ -33,12 +31,11 @@ class TodoItem extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // LEFT: Checkbox
             GestureDetector(
               onTap: () {
-                Provider.of<TodoProvider>(
-                  context,
-                  listen: false,
-                ).toggleTaskDone(task.id);
+                Provider.of<TodoProvider>(context, listen: false)
+                    .toggleTaskDone(task.id);
               },
               child: Container(
                 width: 24,
@@ -65,20 +62,25 @@ class TodoItem extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Title
                   Text(
                     task.title,
                     style: TextStyle(
                       color: colorScheme.onSecondaryContainer,
                       fontWeight: FontWeight.w600,
                       fontSize: 16,
-                      decoration: task.isDone
-                          ? TextDecoration.lineThrough
-                          : null,
-                      // When the task is done, make the text slightly less prominent
+                      decoration: task.isDone ? TextDecoration.lineThrough : null,
                       decorationColor: colorScheme.onSecondaryContainer,
                     ),
                   ),
+
+                  // Image Thumbnail
+                  if (task.imgPath != null && task.imgPath!.isNotEmpty && !task.isDone)
+                    ImageThumbnail(imagePath: task.imgPath!),
+
                   const SizedBox(height: 6),
+
+                  // Date/Time
                   Row(
                     children: [
                       Icon(
@@ -96,14 +98,16 @@ class TodoItem extends StatelessWidget {
                       ),
                     ],
                   ),
+
                   const SizedBox(height: 16),
-                  if (!task.isDone)
-                    PriorityChip(priority: task.priority),
+
+                  // Priority Chip
+                  if (!task.isDone) PriorityChip(priority: task.priority),
                 ],
               ),
             ),
 
-            // RIGHT: Delete button at top
+            // RIGHT: Delete button
             IconButton(
               icon: Icon(
                 Icons.delete_outline_rounded,
@@ -115,17 +119,15 @@ class TodoItem extends StatelessWidget {
                   builder: (BuildContext ctx) {
                     return AlertDialog(
                       title: const Text('Delete Task'),
-                      content: const Text('Are you sure you want to permanently delete this task?'),
+                      content: const Text(
+                          'Are you sure you want to permanently delete this task?'),
                       actions: <Widget>[
                         TextButton(
-                          onPressed: () {
-                            Navigator.of(ctx).pop();
-                          },
-                          child: const Text('Cancel',),
+                          onPressed: () => Navigator.of(ctx).pop(),
+                          child: const Text('Cancel'),
                         ),
                         TextButton(
                           onPressed: () {
-                            // Close the dialog AND then call the original onDelete function
                             Navigator.of(ctx).pop();
                             onDelete();
                           },

@@ -7,14 +7,13 @@ enum Priority {
   upcoming
 }
 
-
 class TodoTask {
   final String id;
   final String title;
   final DateTime dueDate;
-  Priority priority;
+  final Priority priority;
   bool isDone;
-  String? imgPath;
+  final String? imgPath;
 
   TodoTask({
     required this.id,
@@ -32,6 +31,7 @@ class TodoTask {
       'dueDate': dueDate.toIso8601String(),
       'priority': priority.toString().split('.').last, // 'urgent', 'important', etc.
       'isDone': isDone,
+      'imgPath': imgPath
     };
   }
 
@@ -44,6 +44,7 @@ class TodoTask {
             (e) => e.toString().split('.').last == json['priority'],
       ),
       isDone: json['isDone'] ?? false,
+      imgPath: json['imgPath'],
     );
   }
 }
